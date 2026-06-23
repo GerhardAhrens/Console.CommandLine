@@ -313,6 +313,10 @@
         public static void PrintHelp<T>()
         {
             Console.WriteLine();
+
+            Console.WriteLine("Verwendung:");
+            Console.WriteLine($"  {GenerateMultiLineUsage<T>()}");
+            Console.WriteLine();
             Console.WriteLine("Verfügbare Parameter");
             Console.WriteLine();
 
@@ -344,6 +348,53 @@
                 Console.WriteLine("Eine Taste zum beenden drücken");
                 Console.ReadKey();
             }
+        }
+
+        private static string GenerateMultiLineUsage<T>()
+        {
+            var executable = AppDomain.CurrentDomain.FriendlyName;
+
+            var required = new List<string>();
+            var optional = new List<string>();
+
+            foreach (var property in typeof(T).GetProperties())
+            {
+                var option = property.GetCustomAttribute<CommandLineOptionAttribute>();
+
+                if (option == null)
+                {
+                    continue;
+                }
+
+                bool isRequired = option.Required || property.GetCustomAttribute<RequiredAttribute>() != null;
+
+                string token = BuildUsageToken(property, option);
+
+                if (isRequired == true)
+                {
+                    required.Add(token);
+                }
+                else
+                {
+                    optional.Add($"[{token}]");
+                }
+            }
+
+            string resultParameter = $"{executable}\n\t{string.Join(" ", required)}\n\t{string.Join($"\n\t", optional)}";
+            return resultParameter;
+        }
+
+        private static string BuildUsageToken(PropertyInfo property, CommandLineOptionAttribute option)
+        {
+            // Bool-Optionen benötigen keinen Wert
+            if (property.PropertyType == typeof(bool))
+            {
+                return option.ShortName != null ? $"-{option.ShortName}" : $"--{option.Name}";
+            }
+
+            var typeDescription =  BuildTypeDescription(property.PropertyType);
+
+            return option.ShortName != null ? $"-{option.ShortName} {typeDescription}" : $"--{option.Name} {typeDescription}";
         }
 
         private static string BuildTypeDescription(Type type)
