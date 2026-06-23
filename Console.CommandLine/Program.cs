@@ -12,8 +12,14 @@
 // <date>23.06.2026 06:45:52</date>
 //
 // <summary>
-// Konsolen Applikation dient zur demonstration des Command Line Parser 
+// Konsolen Applikation dient zur Demonstration des Command Line Parser 
 // </summary>
+// <Remark>
+// app.exe --Hilfe
+// app.exe --verbose
+// app.exe -f=test.txt oder -f test.txt oder app.exe --dateiname=test.txt
+// app.exe --verbose --dateiname=test.txt --wait=10
+// </Remark>
 //-----------------------------------------------------------------------
 
 namespace Console.CommandLine
@@ -21,6 +27,7 @@ namespace Console.CommandLine
     using Console.CommandLine.Features;
     /* Imports from NET Framework */
     using System;
+    using System.ComponentModel.DataAnnotations;
 
     public class Program
     {
@@ -36,12 +43,14 @@ namespace Console.CommandLine
             {
                 var options = CommandLineParser.Parse<ProgramOptions>(args);
 
-                Console.WriteLine($"Datei   : {options.Dateiname}");
-                Console.WriteLine($"Wait    : {options.Wait}");
-                Console.WriteLine($"Verbose : {options.Verbose}");
-                Console.WriteLine($"Modus   : {options.Modus}");
-                Console.WriteLine($"Dateien   : {options.Dateien}");
-                Console.WriteLine($"Ids   : {options.Ids}");
+                var resultDump = Console.ToDump(options);
+
+                foreach (var (name, type, value) in resultDump)
+                {
+                    Console.WriteText($"{name} [{type.Name}] = {value}");
+                }
+
+                Console.Wait();
             }
             catch (Exception ex)
             {
@@ -55,26 +64,30 @@ namespace Console.CommandLine
 
     public enum Modus
     {
+        None,
         Quick,
         Normal,
         Full
     }
 
-    public class ProgramOptions
+    public sealed class ProgramOptions
     {
-        [CommandLineOption("dateiname", HelpText = "Zu verarbeitende Datei", Required = true)]
-        public string? Dateiname { get; set; }
+        [CommandLineOption("dateiname", ShortName = "f", HelpText = "Datei zur Verarbeitung")]
 
-        [CommandLineOption("wait", HelpText = "Wartezeit in Sekunden")]
+        [Required]
+        public string Dateiname { get; set; }
+
+        [CommandLineOption("wait", ShortName = "w", HelpText = "Wartezeit in Sekunden")]
+        [Range(1, 3600)]
         public int Wait { get; set; }
 
-        [CommandLineOption("verbose", HelpText = "Ausführliche Ausgabe")]
-        public bool Verbose { get; set; }
-
-        [CommandLineOption("modus", HelpText = "Verarbeitungsmodus")]
+        [CommandLineOption("modus", ShortName = "m", HelpText = "Verarbeitungsmodus")]
         public Modus Modus { get; set; }
 
-        [CommandLineOption("dateien", HelpText = "Mehrere Dateien")]
+        [CommandLineOption("verbose", ShortName = "v", HelpText = "Ausführliche Ausgabe")]
+        public bool Verbose { get; set; }
+
+        [CommandLineOption("dateien", HelpText = "Liste von Dateien")]
         public List<string> Dateien { get; set; } = [];
 
         [CommandLineOption("ids", HelpText = "Liste von IDs")]

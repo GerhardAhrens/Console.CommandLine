@@ -9,9 +9,11 @@
     {
         public string Name { get; }
 
-        public string HelpText { get; set; } = string.Empty;
+        public string ShortName { get; init; }
 
-        public bool Required { get; set; }
+        public string HelpText { get; init; } = string.Empty;
+
+        public bool Required { get; init; }
 
         public CommandLineOptionAttribute(string name)
         {

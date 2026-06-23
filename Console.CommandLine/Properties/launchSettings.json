@@ -2,7 +2,7 @@
   "profiles": {
     "Console.CommandLine": {
       "commandName": "Project",
-      "commandLineArgs": "/verbose \n    --dateiname=test.txt \n    --wait=10 \n    --modus=Full \n    --dateien=a.txt,b.txt,c.txt \n    --ids=1,2,3,4"
+      "commandLineArgs": "/?"
     }
   }
 }
